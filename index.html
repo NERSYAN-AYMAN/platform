@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Research Platform</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: #f5f5f3; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .card { background: #fff; border: 1px solid #e0dfd8; border-radius: 14px; padding: 2rem; width: 100%; max-width: 460px; margin-top: 1rem; }
+  .icon { width: 46px; height: 46px; border-radius: 10px; background: #e8f1fc; display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; }
+  .icon svg { width: 22px; height: 22px; stroke: #2563eb; fill: none; stroke-width: 2; }
+  h1 { font-size: 19px; font-weight: 600; color: #1a1a18; margin-bottom: 5px; }
+  .sub { font-size: 13px; color: #6b6b65; margin-bottom: 1.5rem; line-height: 1.6; }
+  label { font-size: 12px; color: #6b6b65; display: block; margin-bottom: 5px; }
+  input[type="text"] {
+    width: 100%; padding: 9px 12px; font-size: 15px; letter-spacing: 0.03em;
+    border: 1px solid #d1d0c8; border-radius: 8px; outline: none;
+    font-family: inherit; background: #fff; color: #1a1a18;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus { border-color: #2563eb; }
+  .btn {
+    width: 100%; margin-top: 10px; padding: 10px; font-size: 14px; font-weight: 600;
+    cursor: pointer; background: #1a1a18; color: #fff; border: none;
+    border-radius: 8px; transition: opacity 0.15s; font-family: inherit;
+  }
+  .btn:hover { opacity: 0.83; }
+  .btn:active { opacity: 0.65; }
+  .result {
+    margin-top: 1.25rem; padding: 1.25rem;
+    background: #f0faf4; border: 1px solid #86efac;
+    border-radius: 10px; display: none; text-align: center;
+  }
+  .result p { font-size: 13px; color: #166534; margin-bottom: 12px; }
+  .golink {
+    display: inline-block; font-size: 14px; font-weight: 600;
+    color: #fff; background: #16a34a;
+    padding: 9px 24px; border-radius: 8px; text-decoration: none;
+    transition: opacity 0.15s;
+  }
+  .golink:hover { opacity: 0.85; }
+  .error {
+    margin-top: 1.25rem; padding: 0.9rem 1.25rem;
+    background: #fef2f2; border: 1px solid #fca5a5;
+    border-radius: 10px; display: none;
+    font-size: 13px; color: #991b1b; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">
+    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+  </div>
+  <h1>Research Platform</h1>
+  <p class="sub">Enter your university ID to access your assigned platform</p>
+
+  <label for="sid">University ID</label>
+  <input type="text" id="sid" placeholder="320XXXXXXXXX" maxlength="12" autocomplete="off" inputmode="numeric" />
+  <button class="btn" onclick="lookup()">Access Platform →</button>
+
+  <div class="result" id="result">
+    <p>Your platform is ready. Click the button below to proceed.</p>
+    <a class="golink" id="golink" href="#" target="_blank">Go to Platform →</a>
+  </div>
+  <div class="error" id="err"></div>
+</div>
+
+<script>
+const GROUP_A = new Set([
+"320200102062","320200107002","320200107118","320200112026","320200112116","320200112117",
+"320200112136","320200112144","320210107006","320210107010","320210107030","320210107036",
+"320210112006","320210112008","320210112010","320210112012","320210112022","320210112023",
+"320220107001","320220107004","320220107006","320220107008","320220107009","320220107010",
+"320220107012","320220107014","320220107018","320220107020","320220107026","320220109020",
+"320220112004","320220112006","320220112008","320220112010","320220112012","320220112014",
+"320220112018","320220112026","320230107002","320230107004","320230107006","320230107008",
+"320230107012","320230107016","320230107022","320230107032","320230107033","320230107034",
+"320230107036","320230107052","320230107054","320230107056","320230107062","320230107066",
+"320230107071","320230107072","320230107080","320230107088","320230107100","320230107102",
+"320240107018","320240107036","320240107037"
+]);
+
+const GROUP_B = new Set([
+"320190112057","320200107039","320200107139","320200109025","320200112047","320200112109",
+"320200112147","320210107011","320210107019","320210107039","320210109013","320210110001",
+"320210112001","320210112021","320220107007","320220107011","320220107015","320220107017",
+"320220107021","320220107023","320220107029","320220107033","320220107035","320220112001",
+"320220112007","320220112009","320220112017","320220112019","320220112023","320230107001",
+"320230107003","320230107005","320230107007","320230107009","320230107011","320230107015",
+"320230107017","320230107019","320230107021","320230107025","320230107037","320230107039",
+"320230107043","320230107049","320230107057","320230107065","320230107077","320230107083",
+"320230107085","320230107087","320230107089","320230107091","320230107099","320230112001",
+"320240107009","320240107023","320240107040","320240107041","320240107044","320240107045",
+"320240112018","320240112034","320240112037"
+]);
+
+const URL_A = "https://nersyan-ayman.github.io/py/";
+const URL_B = "https://nersyan-ayman.github.io/pyth2/";
+
+function lookup() {
+  const sid = document.getElementById('sid').value.trim().replace(/\s/g,'');
+  const res = document.getElementById('result');
+  const err = document.getElementById('err');
+  res.style.display = 'none';
+  err.style.display = 'none';
+
+  if (!sid) {
+    err.textContent = 'Please enter your university ID.';
+    err.style.display = 'block'; return;
+  }
+  if (sid.length !== 12 || !/^\d+$/.test(sid)) {
+    err.textContent = 'University ID must be exactly 12 digits.';
+    err.style.display = 'block'; return;
+  }
+
+  let url;
+  if (GROUP_A.has(sid)) {
+    url = URL_A;
+  } else if (GROUP_B.has(sid)) {
+    url = URL_B;
+  } else {
+    const last = parseInt(sid[sid.length - 1]);
+    url = (last % 2 === 0) ? URL_A : URL_B;
+  }
+
+  document.getElementById('golink').href = url;
+  res.style.display = 'block';
+}
+
+document.getElementById('sid').addEventListener('keydown', e => {
+  if (e.key === 'Enter') lookup();
+});
+</script>
+</body>
+</html>
